@@ -28,14 +28,16 @@ import {
 import './landing.css';
 import { COMPONENT_OWNERS } from '../config/owners';
 import { INITIAL_CORPUS } from '../data/mockCorpus';
-import { Illustration, OwnerPortrait } from '../components/Illustration';
+import { OwnerPortrait } from '../components/Illustration';
 import { ErrorBoundary } from '../components/ErrorBoundary';
+import { AnimatedLandingArt } from './AnimatedLandingArt';
 import {
   AnimatedSwash,
   ScrollProgressBar,
   SpotlightCard,
 } from './LandingMotionPrimitives';
 import { EASE_OUT_EXPO, VIEWPORT_ONCE } from './motionConstants';
+import { GroundedStoryScene } from './GroundedStoryScene';
 import { ArchitectureFlow } from './ArchitectureFlow';
 import {
   CLOSING_COPY,
@@ -706,8 +708,8 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateApp }) => {
                   <AnimatedSwash width={96} trigger="inView" />
                   <p className="lp-lead">{GROUNDED_DEMO_COPY.lead}</p>
                 </motion.div>
-                <div className="lp-cite-head-art" aria-hidden="true">
-                  <Illustration name="landing-hero" decorative maxWidth={148} />
+                <div className="lp-cite-head-art">
+                  <GroundedStoryScene reducedMotion={reducedMotion} />
                 </div>
               </div>
 
@@ -944,7 +946,12 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateApp }) => {
                     </div>
 
                     <div className="lp-uc-panel-art">
-                      <Illustration name={currentUseCase.illustration} decorative maxWidth={230} />
+                      <AnimatedLandingArt
+                        name={currentUseCase.illustration}
+                        reducedMotion={reducedMotion}
+                        maxWidth={250}
+                        decorative
+                      />
                     </div>
                   </motion.div>
                 </AnimatePresence>
@@ -1065,13 +1072,15 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateApp }) => {
                 </div>
 
                 <div className="lp-gate-arts">
-                  <Illustration
+                  <AnimatedLandingArt
                     name="landing-security"
+                    reducedMotion={reducedMotion}
                     alt="Character holding a shield and a key card"
                     maxWidth={220}
                   />
-                  <Illustration
+                  <AnimatedLandingArt
                     name="evidence-gate"
+                    reducedMotion={reducedMotion}
                     alt="Character stamping a checklist beside a barrier gate"
                     maxWidth={210}
                   />
@@ -1173,7 +1182,33 @@ export const LandingPage: React.FC<LandingPageProps> = ({ onNavigateApp }) => {
                     viewport={VIEWPORT_ONCE}
                     transition={{ duration: 0.44, delay: idx * 0.05, ease: EASE_OUT_EXPO }}
                   >
-                    <OwnerPortrait id={member.id} />
+                    <div className="lp-owner-orbit-wrap">
+                      <svg
+                        className={`lp-owner-orbit-svg ${reducedMotion ? '' : 'is-spinning'}`.trim()}
+                        viewBox="0 0 72 72"
+                        fill="none"
+                        aria-hidden="true"
+                        style={{ animationDuration: `${12 + idx * 1.1}s` }}
+                      >
+                        <circle
+                          cx="36"
+                          cy="36"
+                          r="33.5"
+                          stroke="var(--line-strong)"
+                          strokeWidth="1.25"
+                          strokeDasharray="4 5"
+                        />
+                        <circle
+                          cx="36"
+                          cy="2.5"
+                          r="3.2"
+                          fill="var(--accent-lime)"
+                          stroke="var(--ink)"
+                          strokeWidth="1.2"
+                        />
+                      </svg>
+                      <OwnerPortrait id={member.id} />
+                    </div>
                     <span className="mono" style={{ fontSize: 10.5, color: 'var(--text-muted)', marginTop: 4 }}>
                       {member.name}
                     </span>

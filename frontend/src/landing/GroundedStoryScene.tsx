@@ -27,7 +27,7 @@ export const GroundedStoryScene: React.FC<GroundedStorySceneProps> = ({ reducedM
         viewBox="0 0 780 558"
         className="lp-story-svg"
         role="img"
-        aria-label="Two characters inspecting a stack of verified document cards with an animated highlight scan"
+        aria-label="Two characters inspecting an animated stack of verified document cards with a scanning highlight bar"
       >
         {/* Subtle ground shadow beneath center document stack */}
         <motion.ellipse
@@ -37,16 +37,50 @@ export const GroundedStoryScene: React.FC<GroundedStorySceneProps> = ({ reducedM
           ry="13"
           fill="var(--surface-2)"
           initial={reducedMotion ? { opacity: 0.9 } : { opacity: 0, scaleX: 0.8 }}
-          animate={active ? { opacity: 0.95, scaleX: 1 } : { opacity: 0, scaleX: 0.8 }}
-          transition={{ duration: 0.65, ease: EASE_OUT_EXPO }}
+          animate={
+            ambientOn
+              ? { opacity: [0.85, 1, 0.85], scaleX: [0.96, 1.04, 0.96] }
+              : active
+                ? { opacity: 0.95, scaleX: 1 }
+                : { opacity: 0, scaleX: 0.8 }
+          }
+          transition={
+            ambientOn
+              ? { duration: 6.8, ease: 'easeInOut', repeat: Infinity }
+              : { duration: 0.65, ease: EASE_OUT_EXPO }
+          }
           style={{ transformOrigin: '412px 508px' }}
         />
 
-        {/* 1. Back document card (scroll-drawn outer stroke) */}
+        {/* Subtle animated dashed verification path connecting the floating card stack */}
+        <path
+          d="M276 190 C 266 286, 290 426, 392 436 C 504 446, 560 368, 562 248"
+          fill="none"
+          stroke="var(--line-strong)"
+          strokeWidth="1.8"
+          strokeDasharray="6 6"
+          strokeLinecap="round"
+          className={ambientOn ? 'lp-art-dash-flow' : undefined}
+        />
+
+        {/* 1. Back document card (scroll-drawn outer stroke + independent gentle float) */}
         <motion.g
           initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 10 }}
-          animate={active ? { opacity: 1, y: 0 } : { opacity: 0, y: 10 }}
-          transition={{ duration: 0.55, delay: 0.04, ease: EASE_OUT_EXPO }}
+          animate={
+            ambientOn
+              ? { opacity: 1, y: [-3.5, 3, -3.5] }
+              : active
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 10 }
+          }
+          transition={
+            ambientOn
+              ? {
+                  opacity: { duration: 0.55, delay: 0.04, ease: EASE_OUT_EXPO },
+                  y: { duration: 5.4, ease: 'easeInOut', repeat: Infinity },
+                }
+              : { duration: 0.55, delay: 0.04, ease: EASE_OUT_EXPO }
+          }
         >
           <path d={BACK_CARD_PATH} fill="#FFFFFF" />
           <motion.path
@@ -84,11 +118,24 @@ export const GroundedStoryScene: React.FC<GroundedStorySceneProps> = ({ reducedM
           />
         </motion.g>
 
-        {/* 2. Middle document card */}
+        {/* 2. Middle document card (offset-phase float) */}
         <motion.g
           initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 12 }}
-          animate={active ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
-          transition={{ duration: 0.55, delay: 0.12, ease: EASE_OUT_EXPO }}
+          animate={
+            ambientOn
+              ? { opacity: 1, y: [3, -3.5, 3] }
+              : active
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 12 }
+          }
+          transition={
+            ambientOn
+              ? {
+                  opacity: { duration: 0.55, delay: 0.12, ease: EASE_OUT_EXPO },
+                  y: { duration: 6.2, delay: 0.5, ease: 'easeInOut', repeat: Infinity },
+                }
+              : { duration: 0.55, delay: 0.12, ease: EASE_OUT_EXPO }
+          }
         >
           <path d={MID_CARD_PATH} fill="#FFFFFF" />
           <motion.path
@@ -109,11 +156,24 @@ export const GroundedStoryScene: React.FC<GroundedStorySceneProps> = ({ reducedM
           <rect x="324" y="294" width="52" height="58" rx="6" fill="var(--surface-muted)" stroke="var(--ink)" strokeWidth="1.8" />
         </motion.g>
 
-        {/* 3. Front tilted document card with live scanning lime highlight bar */}
+        {/* 3. Front tilted document card (offset float + live scanning lime highlight bar) */}
         <motion.g
           initial={reducedMotion ? { opacity: 1 } : { opacity: 0, y: 16 }}
-          animate={active ? { opacity: 1, y: 0 } : { opacity: 0, y: 16 }}
-          transition={{ duration: 0.6, delay: 0.2, ease: EASE_OUT_EXPO }}
+          animate={
+            ambientOn
+              ? { opacity: 1, y: [-3, 3.5, -3] }
+              : active
+                ? { opacity: 1, y: 0 }
+                : { opacity: 0, y: 16 }
+          }
+          transition={
+            ambientOn
+              ? {
+                  opacity: { duration: 0.6, delay: 0.2, ease: EASE_OUT_EXPO },
+                  y: { duration: 6.8, delay: 0.9, ease: 'easeInOut', repeat: Infinity },
+                }
+              : { duration: 0.6, delay: 0.2, ease: EASE_OUT_EXPO }
+          }
         >
           <path d={FRONT_CARD_PATH} fill="#FFFFFF" />
           <motion.path
@@ -135,7 +195,6 @@ export const GroundedStoryScene: React.FC<GroundedStorySceneProps> = ({ reducedM
               animate={active ? { opacity: 1 } : { opacity: 0 }}
               transition={{ duration: 0.45, delay: 0.5, ease: EASE_OUT_EXPO }}
             >
-              {/* Header pill */}
               <rect x="8" y="4" width="96" height="14" rx="4" fill="var(--surface-2)" stroke="var(--ink)" strokeWidth="1.9" />
 
               {/* Animated lime span highlight sliding down across verified text lines */}
@@ -168,7 +227,6 @@ export const GroundedStoryScene: React.FC<GroundedStorySceneProps> = ({ reducedM
                 }
               />
 
-              {/* Heading + reading lines (drawn over highlight bar so text stays readable) */}
               <rect x="12" y="48" width="76" height="8" rx="4" fill="var(--ink)" />
               <rect x="12" y="68" width="140" height="4.5" rx="2.2" fill="var(--ink)" opacity="0.88" />
               <rect x="12" y="84" width="136" height="4.5" rx="2.2" fill="var(--ink)" opacity="0.88" />
@@ -186,7 +244,7 @@ export const GroundedStoryScene: React.FC<GroundedStorySceneProps> = ({ reducedM
           </g>
         </motion.g>
 
-        {/* 4. Twinkling four-point lime sparkle between left character and document stack */}
+        {/* 4. Twinkling four-point lime sparkle (top-left of stack) */}
         <motion.g
           style={{ transformOrigin: '234px 118px' }}
           initial={reducedMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.6 }}
@@ -216,81 +274,52 @@ export const GroundedStoryScene: React.FC<GroundedStorySceneProps> = ({ reducedM
           />
         </motion.g>
 
-        {/* 5. Left human figure with subtle breathing bob, attentive sway & blinking eyes */}
+        {/* 5. Secondary smaller four-point lime sparkle (bottom-right of stack, offset phase) */}
         <motion.g
-          style={{ transformOrigin: '108px 506px' }}
-          initial={reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 12 }}
+          style={{ transformOrigin: '554px 362px' }}
+          initial={reducedMotion ? { opacity: 1, scale: 1 } : { opacity: 0, scale: 0.5 }}
           animate={
             ambientOn
               ? {
-                  opacity: 1,
-                  y: [0, -3.5, 0],
-                  rotate: [-1.2, 1.2, -1.2],
+                  opacity: [0.75, 1, 0.75],
+                  scale: [0.8, 1.15, 0.8],
+                  rotate: [0, -90, -180],
                 }
               : active
-                ? { opacity: 1, y: 0, rotate: 0 }
-                : { opacity: 0, y: 12 }
+                ? { opacity: 1, scale: 1, rotate: 0 }
+                : { opacity: 0, scale: 0.5 }
           }
           transition={
             ambientOn
-              ? {
-                  opacity: { duration: 0.5, ease: EASE_OUT_EXPO },
-                  y: { duration: 5.4, ease: 'easeInOut', repeat: Infinity },
-                  rotate: { duration: 6.2, ease: 'easeInOut', repeat: Infinity },
-                }
-              : { duration: 0.55, delay: 0.08, ease: EASE_OUT_EXPO }
+              ? { duration: 5.2, delay: 1.1, ease: 'easeInOut', repeat: Infinity }
+              : { duration: 0.5, delay: 0.45, ease: EASE_OUT_EXPO }
           }
         >
-          <image href={leftFigureImg} x="0" y="0" width="780" height="558" />
-          {/* Natural blinking eyelids tracked inside the character transform group */}
-          <g className={ambientOn ? 'lp-blink-left' : undefined} aria-hidden="true">
-            <g transform="translate(110.7 85.9)">
-              <rect x="-3.5" y="-4.5" width="7" height="9" rx="2" fill="#FDFDFD" />
-              <path d="M-2.8 0.4 Q0 1.8 2.8 0.4" fill="none" stroke="var(--ink)" strokeWidth="1.5" strokeLinecap="round" />
-            </g>
-            <g transform="translate(133.7 85.5)">
-              <rect x="-3.5" y="-4.5" width="7" height="9" rx="2" fill="#FDFDFD" />
-              <path d="M-2.8 0.4 Q0 1.8 2.8 0.4" fill="none" stroke="var(--ink)" strokeWidth="1.5" strokeLinecap="round" />
-            </g>
-          </g>
+          <path
+            d="M554 348 L558 358 L568 362 L558 366 L554 376 L550 366 L540 362 L550 358 Z"
+            fill="var(--accent-lime)"
+            stroke="var(--ink)"
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
         </motion.g>
 
-        {/* 6. Right human figure (offset timing, counter tilt & blinking eyes behind glasses) */}
+        {/* 6. Left human figure — 100% STATIC (no idle bob, sway, or blinking) */}
         <motion.g
-          style={{ transformOrigin: '686px 506px' }}
-          initial={reducedMotion ? { opacity: 1, y: 0 } : { opacity: 0, y: 14 }}
-          animate={
-            ambientOn
-              ? {
-                  opacity: 1,
-                  y: [0, -3, 0],
-                  rotate: [1.1, -1.1, 1.1],
-                }
-              : active
-                ? { opacity: 1, y: 0, rotate: 0 }
-                : { opacity: 0, y: 14 }
-          }
-          transition={
-            ambientOn
-              ? {
-                  opacity: { duration: 0.55, delay: 0.14, ease: EASE_OUT_EXPO },
-                  y: { duration: 6.3, delay: 0.85, ease: 'easeInOut', repeat: Infinity },
-                  rotate: { duration: 7.1, delay: 0.6, ease: 'easeInOut', repeat: Infinity },
-                }
-              : { duration: 0.55, delay: 0.14, ease: EASE_OUT_EXPO }
-          }
+          initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+          animate={active ? { opacity: 1 } : { opacity: 0 }}
+          transition={{ duration: 0.5, ease: EASE_OUT_EXPO }}
+        >
+          <image href={leftFigureImg} x="0" y="0" width="780" height="558" />
+        </motion.g>
+
+        {/* 7. Right human figure — 100% STATIC (no idle bob, sway, or blinking) */}
+        <motion.g
+          initial={reducedMotion ? { opacity: 1 } : { opacity: 0 }}
+          animate={active ? { opacity: 1 } : { opacity: 0 }}
+          transition={{ duration: 0.5, delay: 0.1, ease: EASE_OUT_EXPO }}
         >
           <image href={rightFigureImg} x="0" y="0" width="780" height="558" />
-          <g className={ambientOn ? 'lp-blink-right' : undefined} aria-hidden="true">
-            <g transform="translate(651.4 95.4)">
-              <rect x="-3.2" y="-4.2" width="6.4" height="8.4" rx="1.8" fill="#A7A6A7" />
-              <path d="M-2.6 0.4 Q0 1.7 2.6 0.4" fill="none" stroke="var(--ink)" strokeWidth="1.5" strokeLinecap="round" />
-            </g>
-            <g transform="translate(674.1 96.2)">
-              <rect x="-3.2" y="-4.2" width="6.4" height="8.4" rx="1.8" fill="#A3A5A5" />
-              <path d="M-2.6 0.4 Q0 1.7 2.6 0.4" fill="none" stroke="var(--ink)" strokeWidth="1.5" strokeLinecap="round" />
-            </g>
-          </g>
         </motion.g>
       </svg>
     </div>
